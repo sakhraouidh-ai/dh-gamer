@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>لعبة الماوس PRO 🎮</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      background: radial-gradient(circle at center, #020617, #000);
+      overflow: hidden;
+      font-family: Arial;
+      color: white;
+      cursor: crosshair;
+    }
+
+    #player {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 15px #22c55e;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+    }
+
+    #target {
+      position: absolute;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: #ef4444;
+      cursor: pointer;
+      box-shadow: 0 0 25px #ef4444;
+      transition: transform 0.2s;
+    }
+
+    #target:hover {
+      transform: scale(1.2);
+    }
+
+    #ui {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      font-size: 18px;
+    }
+
+    #gameOver {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      display: none;
+    }
+
+    button {
+      padding: 10px 20px;
+      margin-top: 10px;
+      background: #22c55e;
+      border: none;
+      color: white;
+      cursor: pointer;
+      box-shadow: 0 0 10px #22c55e;
+    }
+  </style>
+</head>
+<body>
+
+<div id="ui">
+  Score: <span id="score">0</span><br>
+  Time: <span id="time">30</span>s<br>
+  Level: <span id="level">1</span>
+</div>
+
+<div id="player"></div>
+<div id="target"></div>
+
+<div id="gameOver">
+  <h1>💀 Game Over</h1>
+  <p id="finalScore"></p>
+  <button onclick="restartGame()">Restart</button>
+</div>
+
+<script>
+  const player = document.getElementById('player');
+  const target = document.getElementById('target');
+  const scoreEl = document.getElementById('score');
+  const timeEl = document.getElementById('time');
+  const levelEl = document.getElementById('level');
+  const gameOverScreen = document.getElementById('gameOver');
+  const finalScore = document.getElementById('finalScore');
+
+  let score = 0;
+  let time = 30;
+  let level = 1;
+  let speed = 2000;
+  let gameRunning = true;
+
+  // صوت
+  const sound = new Audio("https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg");
+
+  document.addEventListener('mousemove', (e) => {
+    player.style.left = e.clientX + 'px';
+    player.style.top = e.clientY + 'px';
+  });
+
+  function moveTarget() {
+    if (!gameRunning) return;
+    const x = Math.random() * (window.innerWidth - 50);
+    const y = Math.random() * (window.innerHeight - 50);
+    target.style.left = x + 'px';
+    target.style.top = y + 'px';
+  }
+
+  function gameLoop() {
+    if (!gameRunning) return;
+    moveTarget();
+    setTimeout(gameLoop, speed);
+  }
+
+  target.addEventListener('click', () => {
+    if (!gameRunning) return;
+    score++;
+    scoreEl.textContent = score;
+    sound.play();
+
+    // level up كل 5 نقاط
+    if (score % 5 === 0) {
+      level++;
+      levelEl.textContent = level;
+      speed = Math.max(500, speed - 200);
+    }
+
+    moveTarget();
+  });
+
+  function countdown() {
+    if (!gameRunning) return;
+    time--;
+    timeEl.textContent = time;
+
+    if (time <= 0) {
+      endGame();
+    } else {
+      setTimeout(countdown, 1000);
+    }
+  }
+
+  function endGame() {
+    gameRunning = false;
+    gameOverScreen.style.display = 'block';
+    finalScore.textContent = "Score: " + score;
+  }
+
+  function restartGame() {
+    score = 0;
+    time = 30;
+    level = 1;
+    speed = 2000;
+    gameRunning = true;
+
+    scoreEl.textContent = score;
+    timeEl.textContent = time;
+    levelEl.textContent = level;
+
+    gameOverScreen.style.display = 'none';
+
+    gameLoop();
+    countdown();
+  }
+
+  // start
+  gameLoop();
+  countdown();
+</script>
+
+</body>
+</html>
